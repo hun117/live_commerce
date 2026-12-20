@@ -5,18 +5,19 @@
   승인한 내용을 이 문서의 해당 절에 덧붙인 뒤 구현한다. 계획이 바뀌면 같은 커밋에서 이 문서도 고친다.
 - 완료 기준: 각 마일스톤의 "검증"을 `scripts/check.ps1`(또는 명시된 수동 절차)로 통과
 
-## M0. 기반 갖추기
+## M0. 기반 갖추기 — 완료 (2026-12-20)
 
-- [ ] `git init`, `.gitignore`(venv, node_modules, `*.db`, `.env*`, 업로드 파일)
-- [ ] backend: FastAPI 앱 골격(`backend/app/main.py`), 설정, SQLAlchemy + SQLite, `GET /api/health`, pytest 1개
-- [ ] frontend: Vue 3 + Vite + Vue Router + Pinia, 이용자/관리자 레이아웃, `/api` 프록시
-- [ ] `scripts/check.ps1`: `pytest` + `npm run build`(+ lint), 실패 시 0이 아닌 종료 코드
-- [ ] `CLAUDE.md`에 실행·검증 명령과 예상 출력 기록
-- 검증: `scripts/check.ps1` 통과, 브라우저에서 빈 홈·관리자 화면 확인
+- [x] `git init`, `.gitignore`(venv, node_modules, `*.db`, `.env*`, 업로드 파일), GitHub 저장소 연결
+- [x] backend: FastAPI 앱 골격(`backend/app/main.py`), `GET /api/health`, pytest 1개
+- [x] frontend: Vue 3 + Vite + Vue Router, 이용자(`/`)·관리자(`/admin`) 페이지, `/api` 프록시
+- [x] `scripts/check.ps1`: `pytest` + `npm run build`, 실패 시 종료 코드 1 (실패 경로도 확인)
+- [x] `AGENTS.md`(공용) + `CLAUDE.md`(불러오기)에 실행·검증 명령과 예상 출력 기록
+- 변경: SQLAlchemy+SQLite는 M1(모델이 생길 때), Pinia는 상태 공유가 필요해질 때, lint는 보류 (decisions C-019, C-023)
+- 검증: `scripts/check.ps1` → `CHECK OK`, 브라우저에서 홈 "서버 상태: ok"(프록시 경유)·관리자 화면 확인
 
 ## M1. 상품·방송 데이터와 홈
 
-- [ ] 모델: product, live, live_product, user / 시드 데이터(`data/seed/`) + 목업 이미지(`frontend/public/mock/`)
+- [ ] SQLAlchemy + SQLite 설정, 모델: product, live, live_product, user / 시드 데이터(`data/seed/`) + 목업 이미지(`frontend/public/mock/`)
 - [ ] `GET /api/lives`, `GET /api/lives/{id}`
 - [ ] 홈: 홈 상단 방송 1개, 진행 중·예정·다시보기 카드 / 방송 예정 화면
 - 검증: API 테스트, 홈 화면 스크린샷 확인

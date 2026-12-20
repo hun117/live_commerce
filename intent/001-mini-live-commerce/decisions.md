@@ -25,6 +25,13 @@
 | C-015 | 12-20 | 스킬 | frontend-design을 커밋 `41bbe19`로 고정, `.claude/skills/`·`.agents/skills/`에 같은 파일 복사 | 팀원 모두 같은 버전. 복사는 Windows에서 심볼릭 링크보다 안전 | `npx skills add`로 설치, 심볼릭 링크 하나만 둠 | 검토 전 |
 | C-016 | 12-20 | 스킬 | ponytail을 Claude Code **프로젝트 범위**로 설치(`.claude/settings.json` 변경), 사용량 CSV 기록은 기본값(켜짐) 유지 | 팀원이 저장소를 열면 설치 안내가 뜸 | 사용자 범위 설치, 기록 끄기 | 검토 전 |
 | C-017 | 12-20 | 문서 | 결정 기록을 기능 폴더 안 `decisions.md` 표로 | 기능 문서 옆이라 찾기 쉬움 | 루트 `docs/decisions/` ADR 폴더 | 검토 전 |
+| C-018 | 12-20 | GitHub | 저장소 이름 `live_commerce`, **private**, 첫 커밋은 `main`에 두고 M0부터는 브랜치(`m0-foundation`)에서 작업 | 이름은 로컬 폴더와 같게. 공개 여부를 듣지 못해 안전한 쪽. 플레이북은 변경을 PR로 올림 | public, 모든 작업을 main에 직접 | 검토 전 |
+| C-019 | 12-20 | 범위 | M0에서 SQLAlchemy·SQLite·Pinia를 빼고 쓰는 시점(M1·상태 공유)에 추가 | 아직 쓰는 코드가 없음 (ponytail: "나중을 위한 코드" 금지) | plan 원안대로 M0에 모두 설치 | 검토 전 |
+| C-020 | 12-20 | 개발 환경 | 프론트 개발 서버 포트 3000 | 기본 5173이 이 PC의 Windows 예약 포트 범위(5141–5240)라 EACCES | 예약 범위를 바꾸기(관리자 권한 필요), 다른 포트 | 검토 전 |
+| C-021 | 12-20 | 문서 | 안내를 `AGENTS.md`로 옮기고 `CLAUDE.md`는 `@AGENTS.md`만 | Codex는 AGENTS.md를, Claude Code는 CLAUDE.md를 읽음. 내용을 한 곳에 | 두 파일을 따로 관리 | 검토 전 |
+| C-022 | 12-20 | 테스트 | 테스트 클라이언트 의존성으로 `httpx` 대신 `httpx2` | Starlette가 httpx 사용을 deprecated 경고 | httpx 유지하고 경고 무시 | 검토 전 |
+| C-023 | 12-20 | 검증 | check.ps1에 lint(ESLint·ruff) 미포함 | 코드가 거의 없음. 규칙을 정할 때 추가 | M0부터 lint 포함 | 검토 전 |
+| C-024 | 12-20 | 개발 환경 | Python 가상환경을 루트 `.venv`에 (Python 3.14) | 프로젝트 하나에 백엔드 하나 | `backend/.venv`, uv·poetry | 검토 전 |
 
 ## 참고: 사용자가 정한 것
 
