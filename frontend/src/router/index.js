@@ -6,7 +6,6 @@ const router = createRouter({
   routes: [
     { path: '/', component: () => import('../pages/user/HomePage.vue') },
     { path: '/live/:id', component: () => import('../pages/user/LivePage.vue') },
-    { path: '/replay/:id', component: () => import('../pages/user/ReplayPage.vue') },
     { path: '/orders', component: () => import('../pages/user/OrdersPage.vue') },
     { path: '/admin/login', component: () => import('../pages/admin/AdminLogin.vue') },
     { path: '/admin', component: () => import('../pages/admin/AdminLives.vue') },

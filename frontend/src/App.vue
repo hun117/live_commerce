@@ -13,7 +13,7 @@ function logout() {
 </script>
 
 <template>
-  <header :class="['bar', { admin: isAdmin }]">
+  <header v-if="!route.path.startsWith('/live/')" :class="['bar', { admin: isAdmin }]">
     <nav class="inner">
       <RouterLink :to="isAdmin ? '/admin' : '/'" class="brand">미니 라이브{{ isAdmin ? ' 관리자' : '' }}</RouterLink>
       <template v-if="isAdmin">

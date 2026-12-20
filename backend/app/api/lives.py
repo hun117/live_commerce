@@ -14,7 +14,7 @@ router = APIRouter()
 
 @router.get("/lives")
 def list_lives(db=Depends(get_db)):
-    return [live_out(l) for l in db.scalars(select(Live).order_by(Live.scheduled_at))]
+    return [live_out(l) | {"viewers": hub.viewers(l.id)} for l in db.scalars(select(Live).order_by(Live.scheduled_at))]
 
 
 @router.get("/lives/{live_id}")

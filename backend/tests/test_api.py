@@ -18,6 +18,7 @@ def test_lives_list_and_detail(client):
     lives = client.get("/api/lives").json()
     assert len(lives) == 5
     assert sum(l["is_home_pick"] for l in lives) == 1
+    assert all(l["viewers"] == 0 for l in lives)
     assert all(l["featured_product"] for l in lives)
     detail = client.get("/api/lives/1").json()
     assert detail["stream_path"] == "live/1"

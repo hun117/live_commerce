@@ -36,6 +36,13 @@ export const when = (iso) => new Date(iso).toLocaleString('ko-KR', {
   month: 'long', day: 'numeric', weekday: 'short', hour: '2-digit', minute: '2-digit',
 })
 
+export function day(iso) {
+  const d = new Date(iso)
+  const days = Math.round((new Date(iso).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 864e5)
+  const date = days === 0 ? '오늘' : days === 1 ? '내일' : d.toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' })
+  return `${date} ${d.toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' })}`
+}
+
 export function openSocket(liveId, params, onMessage, token) {
   const proto = location.protocol === 'https:' ? 'wss' : 'ws'
   const ws = new WebSocket(`${proto}://${location.host}/ws/lives/${liveId}?${new URLSearchParams(params)}`)

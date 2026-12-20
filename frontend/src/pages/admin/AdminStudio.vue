@@ -109,8 +109,9 @@ onBeforeUnmount(() => { if (ws) { ws.onclose = null; ws.close() } session?.stop(
             <button v-else-if="live.status === 'SCHEDULED'" class="primary onair" :disabled="busy" @click="start">방송 시작</button>
             <button v-if="onAir" class="danger" :disabled="busy" @click="end">방송 종료</button>
           </div>
-          <p v-if="live.source_type === 'CAMERA'" class="muted">송출을 중지하면 방송이 종료되고 녹화본이 다시보기로 올라가요.</p>
-
+          <p v-if="live.source_type === 'CAMERA'" class="muted">시청 화면은 세로라서 미리보기처럼 양옆이 잘려요. 송출을 중지하면 방송이 종료되고 녹화본이 다시보기로 올라가요.</p>
+        </section>
+        <section class="stack">
           <h2>상품 고정</h2>
           <ul class="pins">
             <li v-for="p in live.products" :key="p.id" :class="{ current: p.id === live.pinned_product_id }">
@@ -133,9 +134,10 @@ onBeforeUnmount(() => { if (ws) { ws.onclose = null; ws.close() } session?.stop(
 .meters div { flex: 1 1 120px; background: var(--surface); padding: 10px 14px; }
 .meters dt { font-size: .85rem; color: var(--muted); }
 .meters dd { margin: 0; font-size: 1.5rem; font-weight: 800; }
-.grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
+.grid { display: grid; grid-template-columns: 300px minmax(0, 1fr) 320px; gap: 20px; align-items: start; }
+.grid .frame { aspect-ratio: 9 / 16; }
 .chat { height: 640px; }
-@media (max-width: 860px) { .grid { grid-template-columns: 1fr; } .chat { height: 420px; } }
+@media (max-width: 960px) { .grid { grid-template-columns: 1fr; } .grid .frame { max-width: 300px; } .chat { height: 420px; } }
 .controls { display: flex; gap: 8px; flex-wrap: wrap; }
 .onair:not(:disabled) { background: var(--onair); border-color: var(--onair); }
 .pins { list-style: none; padding: 0; margin: 0; background: var(--surface); border-radius: var(--radius); }
