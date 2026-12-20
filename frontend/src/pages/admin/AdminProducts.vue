@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import { api, won } from '../../api/client'
+import { viewerImage } from '../../viewerImages'
 
 const products = ref([])
 const form = ref(null)
@@ -41,25 +42,25 @@ load().catch((e) => (error.value = e.message))
       <div class="actions"><button class="primary">저장</button><button type="button" @click="form = null">취소</button></div>
     </form>
     <p v-else-if="error" class="error">{{ error }}</p>
-    <table>
+    <div class="table-scroll"><table>
       <thead><tr><th></th><th>상품</th><th>가격</th><th>재고</th><th></th></tr></thead>
       <tbody>
         <tr v-for="p in products" :key="p.id">
-          <td><img :src="p.image_url" alt="" class="thumb" /></td>
+          <td><img :src="viewerImage(p.image_url)" alt="" class="thumb" /></td>
           <td>{{ p.name }}</td>
           <td class="num">{{ won(p.price) }}</td>
           <td class="num" :class="{ error: !p.stock }">{{ p.stock || '품절' }}</td>
           <td><button @click="form = { ...p }">수정</button></td>
         </tr>
       </tbody>
-    </table>
+    </table></div>
   </main>
 </template>
 
 <style scoped>
 .head { display: flex; justify-content: space-between; align-items: center; }
-.panel { background: var(--surface); padding: 20px; border-radius: var(--radius); max-width: 600px; }
+.panel { background: var(--surface); padding: 24px; border: 1px solid var(--line); border-radius: 16px; max-width: 600px; }
 .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .actions { display: flex; gap: 8px; }
-.thumb { width: 44px; height: 44px; border-radius: 4px; }
+.thumb { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; }
 </style>

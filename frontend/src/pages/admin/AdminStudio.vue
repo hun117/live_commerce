@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { adminToken, api, openSocket, won } from '../../api/client'
+import { viewerImage } from '../../viewerImages'
 import { publish } from '../../api/webrtc'
 import ChatPanel from '../../components/ChatPanel.vue'
 
@@ -98,7 +99,7 @@ onBeforeUnmount(() => { if (ws) { ws.onclose = null; ws.close() } session?.stop(
         <section class="stack">
           <div class="frame">
             <video v-if="live.source_type === 'CAMERA'" ref="preview" autoplay playsinline muted></video>
-            <img v-else :src="live.thumbnail_url" alt="" />
+            <img v-else :src="viewerImage(live.thumbnail_url)" alt="" />
           </div>
           <div class="controls">
             <template v-if="live.source_type === 'CAMERA' && live.status !== 'ENDED'">
@@ -115,7 +116,7 @@ onBeforeUnmount(() => { if (ws) { ws.onclose = null; ws.close() } session?.stop(
           <h2>상품 고정</h2>
           <ul class="pins">
             <li v-for="p in live.products" :key="p.id" :class="{ current: p.id === live.pinned_product_id }">
-              <img :src="p.image_url" alt="" />
+              <img :src="viewerImage(p.image_url)" alt="" />
               <span>{{ p.name }}<br /><small class="muted num">{{ won(p.price) }} · 재고 {{ p.stock }}</small></span>
               <button v-if="p.id === live.pinned_product_id" :disabled="busy" @click="pin(null)">고정 해제</button>
               <button v-else class="primary" :disabled="busy || !onAir" @click="pin(p.id)">고정</button>
@@ -130,20 +131,20 @@ onBeforeUnmount(() => { if (ws) { ws.onclose = null; ws.close() } session?.stop(
 
 <style scoped>
 .head { display: flex; justify-content: space-between; align-items: end; gap: 12px; }
-.meters { display: flex; flex-wrap: wrap; gap: 1px; margin: 20px 0; background: var(--line); border-radius: var(--radius); overflow: hidden; }
-.meters div { flex: 1 1 120px; background: var(--surface); padding: 10px 14px; }
+.meters { display: flex; flex-wrap: wrap; gap: 1px; margin: 20px 0; background: var(--line); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.meters div { flex: 1 1 120px; background: var(--surface); padding: 14px 18px; }
 .meters dt { font-size: .85rem; color: var(--muted); }
 .meters dd { margin: 0; font-size: 1.5rem; font-weight: 800; }
 .grid { display: grid; grid-template-columns: 300px minmax(0, 1fr) 320px; gap: 20px; align-items: start; }
-.grid .frame { aspect-ratio: 9 / 16; }
+.grid .frame { aspect-ratio: 9 / 16; border-radius: 17px; background: #151b31; }
 .chat { height: 640px; }
 @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } .grid .frame { max-width: 300px; } .chat { height: 420px; } }
 .controls { display: flex; gap: 8px; flex-wrap: wrap; }
 .onair:not(:disabled) { background: var(--onair); border-color: var(--onair); }
-.pins { list-style: none; padding: 0; margin: 0; background: var(--surface); border-radius: var(--radius); }
+.pins { list-style: none; padding: 0; margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
 .pins li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
 .pins li:last-child { border-bottom: 0; }
-.pins img { width: 48px; height: 48px; border-radius: 4px; }
+.pins img { width: 52px; height: 52px; border-radius: 8px; object-fit: cover; }
 .pins span { flex: 1; }
 .current { box-shadow: inset 4px 0 var(--onair); }
 </style>

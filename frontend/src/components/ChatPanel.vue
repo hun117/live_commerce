@@ -34,10 +34,10 @@ function send() {
 </template>
 
 <style scoped>
-.chat { display: flex; flex-direction: column; background: var(--surface); border-radius: var(--radius); min-height: 0; height: 100%; }
+.chat { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; min-height: 0; height: 100%; }
 .messages { list-style: none; margin: 0; padding: 12px 14px; overflow-y: auto; flex: 1; min-height: 240px; }
 .messages li + li { margin-top: 6px; }
 .messages b { margin-right: 6px; }
-.host b { background: var(--ink); color: #fff; padding: 0 6px; border-radius: 3px; }
+.host b { background: var(--blue); color: #fff; padding: 0 6px; border-radius: 3px; }
 .send { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--line); }
 </style>

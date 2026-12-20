@@ -31,5 +31,5 @@ async function login() {
 </template>
 
 <style scoped>
-.login { max-width: 360px; background: var(--surface); padding: 24px; border-radius: var(--radius); }
+.login { max-width: 380px; margin: 48px auto 0; background: var(--surface); padding: 32px; border: 1px solid var(--line); border-radius: 16px; }
 </style>

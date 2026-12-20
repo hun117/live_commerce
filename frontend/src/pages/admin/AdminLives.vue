@@ -80,7 +80,7 @@ load().catch((e) => (error.value = e.message))
       <div class="actions"><button class="primary" :disabled="!chosen.length">저장</button><button type="button" @click="form = null">취소</button></div>
     </form>
 
-    <table>
+    <div class="table-scroll"><table>
       <thead><tr><th>방송</th><th>상태</th><th>영상</th><th>시작 시각</th><th></th></tr></thead>
       <tbody>
         <tr v-for="l in lives" :key="l.id">
@@ -95,19 +95,20 @@ load().catch((e) => (error.value = e.message))
           </td>
         </tr>
       </tbody>
-    </table>
+    </table></div>
   </main>
 </template>
 
 <style scoped>
 .head { display: flex; justify-content: space-between; align-items: center; }
-.panel { background: var(--surface); padding: 20px; border-radius: var(--radius); max-width: 720px; }
+.panel { background: var(--surface); padding: 24px; border: 1px solid var(--line); border-radius: 16px; max-width: 720px; }
 .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-fieldset { border: 1.5px solid var(--line); border-radius: var(--radius); padding: 10px 14px; }
+fieldset { border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 14px; }
 legend { font-weight: 700; font-size: .9rem; padding: 0 4px; }
 .pick { display: flex; gap: 20px; padding: 3px 0; }
 .inline { display: inline-flex; gap: 6px; align-items: center; font-weight: 400; }
 .inline input { width: auto; margin: 0; }
 .actions { display: flex; gap: 8px; flex-wrap: wrap; }
 td:nth-child(n+2) { white-space: nowrap; }
+td.actions { flex-wrap: nowrap; }
 </style>

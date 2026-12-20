@@ -13,13 +13,19 @@ function logout() {
 </script>
 
 <template>
-  <header v-if="isAdmin" class="bar admin">
-    <nav class="inner" aria-label="관리자 메뉴">
-      <RouterLink to="/admin" class="brand">미니 라이브 관리자</RouterLink>
-      <RouterLink to="/admin">방송</RouterLink>
-      <RouterLink to="/admin/products">상품</RouterLink>
-      <RouterLink to="/" class="end">시청자 화면</RouterLink>
-      <button v-if="route.path !== '/admin/login'" class="logout" @click="logout">로그아웃</button>
+  <header v-if="isAdmin" class="viewer-ui viewer-bar">
+    <nav class="viewer-wrap viewer-nav admin-nav" aria-label="관리자 메뉴">
+      <RouterLink to="/admin" class="viewer-brand">
+        <span class="brand-mark" aria-hidden="true"></span>미니 라이브<span class="viewer-chip">관리자</span>
+      </RouterLink>
+      <template v-if="route.path !== '/admin/login'">
+        <RouterLink to="/admin" class="admin-link" :class="{ on: route.path === '/admin' || route.path.startsWith('/admin/lives') }">방송</RouterLink>
+        <RouterLink to="/admin/products" class="admin-link">상품</RouterLink>
+      </template>
+      <span class="admin-end">
+        <RouterLink to="/" class="admin-link">시청자 화면</RouterLink>
+        <button v-if="route.path !== '/admin/login'" @click="logout">로그아웃</button>
+      </span>
     </nav>
   </header>
   <header v-else-if="!route.path.startsWith('/live/')" class="viewer-ui viewer-bar">
@@ -40,14 +46,16 @@ function logout() {
 </template>
 
 <style>
-.bar { background: var(--surface); border-bottom: 1px solid var(--line); }
-.bar.admin { background: var(--ink); color: #fff; border: 0; }
-.bar .inner { max-width: 1180px; margin: 0 auto; padding: 12px 20px; display: flex; gap: 20px; align-items: center; }
-.bar a { text-decoration: none; font-weight: 700; }
-.bar a.router-link-exact-active:not(.brand) { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
-.brand { font-weight: 800; font-size: 1.1rem; }
-.end { margin-left: auto; }
-.bar.admin .logout { background: transparent; color: #fff; border-color: #fff; padding: 4px 10px; }
+.admin-nav { justify-content: flex-start; gap: 28px; }
+.admin-nav .viewer-chip { margin-left: 4px; letter-spacing: 0; }
+.admin-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--viewer-muted); font-size: .92rem; font-weight: 800; text-decoration: none; }
+.admin-link:hover { color: var(--viewer-blue); }
+.admin-link.on, .admin-link.router-link-exact-active { color: var(--viewer-ink); box-shadow: inset 0 -2px var(--viewer-blue); }
+.admin-end { margin-left: auto; display: inline-flex; align-items: center; gap: 16px; }
+@media (max-width: 600px) {
+  .admin-nav { gap: 14px; flex-wrap: wrap; padding-block: 6px; }
+  .admin-end { gap: 10px; }
+}
 .viewer-bar { background: white; border-bottom: 1px solid var(--viewer-line); }
 .viewer-nav { display: flex; align-items: center; justify-content: space-between; min-height: calc(var(--viewer-header-height) - 1px); gap: 16px; }
 .viewer-brand, .order-link { display: inline-flex; align-items: center; text-decoration: none; gap: 9px; }
