@@ -13,7 +13,7 @@ const pct = (x) => Math.round(x * 100) + '%'
 const name = (pid) => data.value.products.find((p) => p.id === pid)?.name
 // 단위가 다른 세 지표는 축을 섞지 않고 같은 시간축의 작은 차트 세 개로 나눈다
 const SERIES = [['chats', '채팅'], ['clicks', '상품 클릭'], ['orders', '주문']]
-const max = (key) => Math.max(1, ...r.value.timeline.map((t) => t[key]))
+const max = (key, floor = 1) => Math.max(floor, ...r.value.timeline.map((t) => t[key])) // 막대 높이는 0으로 나누지 않게 1부터
 const pins = computed(() => r.value.marks.filter((m) => m.type === 'PRODUCT_PINNED'))
 </script>
 
@@ -46,7 +46,7 @@ const pins = computed(() => r.value.marks.filter((m) => m.type === 'PRODUCT_PINN
         </table></div>
         <template v-else>
           <figure v-for="[k, label] in SERIES" :key="k" class="spark">
-            <figcaption>{{ label }} <span class="muted num">분당 최대 {{ max(k) }}</span></figcaption>
+            <figcaption>{{ label }} <span class="muted num">분당 최대 {{ max(k, 0) }}</span></figcaption>
             <div class="plot" :style="{ '--n': r.timeline.length }">
               <span v-for="m in pins" :key="'p' + m.minute + m.product_id" class="pin" :style="{ left: `calc(${m.minute} / var(--n) * 100%)` }" :title="`${m.minute}분 ${name(m.product_id)} 고정`"></span>
               <span v-for="t in r.timeline" :key="t.minute" class="col" tabindex="0" :aria-label="`${t.minute}분 ${label} ${t[k]}`">
