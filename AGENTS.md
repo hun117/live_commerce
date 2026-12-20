@@ -30,6 +30,11 @@
 - `ponytail` 플러그인 (DietrichGebert/ponytail v5.4.0) — 요청하지 않은 추상화를 막고 가장 짧은 해법을 쓰게 한다. 훅에 node 필요.
   - Claude Code: `.claude/settings.json`에 프로젝트 범위로 등록됨. 새 세션에서 설치 안내를 따른다.
   - Codex: 각자 `codex plugin marketplace add DietrichGebert/ponytail` → `codex plugin add ponytail@ponytail` → `codex`에서 `/hooks`로 훅 2개 승인.
+- `vmware-mcp` MCP 서버 (ZacharyZcR/vmware-mcp @ `5b4f4c2`, 사용자별 설치, 저장소 밖) — VMware Workstation VM 전원·스냅샷·게스트 명령.
+  - 설치: `%USERPROFILE%\mcp\vmware-mcp`에 clone → 전용 `.venv`에 `pip install .` + `pip install "mcp>=1,<2"` (MCP SDK 2.x와 호환 안 됨)
+  - 등록: `claude mcp add --scope user` / `codex mcp add`, 환경 변수 `VMRUN_PATH`·`VMCLI_PATH`를 `C:\Program Files\VMware\VMware Workstation\`로 (코드 기본값은 `(x86)` 경로라 틀림)
+  - REST API 도구(`vm_list` 등)는 `vmrest.exe -C`로 계정을 만들고 `vmrest.exe`를 띄운 뒤 `VMWARE_USERNAME`·`VMWARE_PASSWORD`를 각자 등록해야 동작
+  - VM 삭제·스냅샷 삭제 도구도 있다. 도구 호출 승인을 끄지 않는다.
 
 ## 규칙
 

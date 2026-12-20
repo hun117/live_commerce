@@ -32,6 +32,7 @@
 | C-022 | 12-20 | 테스트 | 테스트 클라이언트 의존성으로 `httpx` 대신 `httpx2` | Starlette가 httpx 사용을 deprecated 경고 | httpx 유지하고 경고 무시 | 검토 전 |
 | C-023 | 12-20 | 검증 | check.ps1에 lint(ESLint·ruff) 미포함 | 코드가 거의 없음. 규칙을 정할 때 추가 | M0부터 lint 포함 | 검토 전 |
 | C-024 | 12-20 | 개발 환경 | Python 가상환경을 루트 `.venv`에 (Python 3.14) | 프로젝트 하나에 백엔드 하나 | `backend/.venv`, uv·poetry | 검토 전 |
+| C-025 | 12-20 | 개발 도구 | vmware-mcp를 커밋 `5b4f4c2` 고정, `%USERPROFILE%\mcp\` 전용 venv에 설치, MCP SDK를 `<2`로 고정, Claude Code는 **사용자 범위**·Codex는 전역 등록, vmrest 계정은 등록하지 않음 | 프로젝트 의존성과 분리. SDK 2.x에서 서버가 시작조차 안 됨(`list_tools` 없음). VM 경로가 PC마다 달라 프로젝트 범위에 부적합. 비밀번호는 사용자가 직접 넣어야 함 | 프로젝트 `.venv`에 설치, 코드를 SDK 2.x에 맞게 수정, 프로젝트 범위 등록 | 검토 전 |
 
 ## 참고: 사용자가 정한 것
 
