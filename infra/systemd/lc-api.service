@@ -1,0 +1,13 @@
+[Unit]
+Description=live_commerce API (FastAPI)
+After=network-online.target
+
+[Service]
+User=test
+WorkingDirectory=/opt/live_commerce/backend
+EnvironmentFile=/etc/live_commerce/api.env
+ExecStart=/opt/live_commerce/.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

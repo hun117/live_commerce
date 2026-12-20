@@ -12,16 +12,34 @@
 ## 구조
 
 - `backend/app/` FastAPI — `api/`(REST), `ws/`(채팅·시그널링 WebSocket), `models/`(DB), `schemas/`(Pydantic·이벤트 스키마), `services/`(도메인 로직), `events/`(EventSink; 나중에 Kafka), `core/`(설정)
-- `frontend/src/` Vue 3 — `pages/user/`, `pages/admin/`, `components/`, `api/`, `stores/`, `router/`
+- `frontend/src/` Vue 3 — `pages/user/`, `pages/admin/`, `components/`, `api/`(REST·WebSocket·WHIP/WHEP), `router/`
 - `reference/webrtc-example/` 원본 예제. **수정하지 않는다** (참고용)
 - `data/seed/` 시드 데이터, `frontend/public/mock/` 목업 이미지, `tests/e2e/` E2E, `infra/` Nginx·MediaMTX 설정
 
 ## 명령
 
-- 처음 설치: `python -m venv .venv` → `.venv\Scripts\python -m pip install -r backend/requirements.txt` → `cd frontend; npm install`
-- 백엔드 실행: `cd backend; ..\.venv\Scripts\python -m uvicorn app.main:app --reload` (http://localhost:8000)
-- 프론트 실행: `cd frontend; npm run dev` (http://localhost:3000, `/api`는 8000으로 프록시. 5173은 이 PC의 Windows 예약 포트라 사용 불가)
-- 검증: `powershell -ExecutionPolicy Bypass -File scripts/check.ps1` — pytest + 프론트 빌드. 성공 시 마지막 줄 `CHECK OK`, 실패 시 `CHECK FAILED (...)`와 종료 코드 1. 완료 보고 전에 반드시 실행하고 출력 확인
+모든 명령은 Git Bash에서 저장소 루트 기준. 서버는 VM에서만 돈다 (아래 "VM" 절).
+
+- 검증: `scripts/check.sh` — 세 VM에 배포 → lc-api에서 pytest → web·api·MediaMTX 연결 확인. 성공 시 마지막 줄 `CHECK OK`, 실패하면 종료 코드 1. 완료 보고 전에 반드시 실행하고 출력 확인
+- 배포만: `scripts/deploy.sh [api] [web] [media]` (인자가 없으면 셋 다). 작업 폴더의 파일(커밋 안 된 것 포함, `.gitignore` 대상 제외)을 올린다
+- 빠른 로컬 테스트(선택): `cd backend; ..\.venv\Scripts\python -m pytest -q` (Windows `.venv`, 최종 확인은 check.sh)
+- 브라우저 확인: `ssh -i ~/.ssh/live_commerce_vm -N -L 8080:127.0.0.1:80 test@100.100.100.112` 후 http://localhost:8080
+  (카메라 `getUserMedia`는 HTTPS나 localhost에서만 동작해서 터널로 연다). 관리자 비밀번호는 `/etc/live_commerce/api.env`
+
+## VM
+
+`D:\VMware\Ubuntu 64-bit.ova`에서 만든 Ubuntu 24.04 VM 3대. 모두 사용자 `test`, 키 `~/.ssh/live_commerce_vm`, 비밀번호 없는 sudo.
+
+| VM | IP | 역할 | 서비스 |
+|---|---|---|---|
+| lc-api | 100.100.100.111 | FastAPI :8000, SQLite `/var/lib/live_commerce/` | `lc-api` (systemd) |
+| lc-web | 100.100.100.112 | nginx :80 — 프론트 빌드, `/api`·`/ws`→api, `/media`·`/playback`→media | `nginx` |
+| lc-media | 100.100.100.113 | MediaMTX — WHIP/WHEP :8889, ICE UDP :8189, 다시보기 :9996, API :9997 | `lc-media` (systemd) |
+
+- 설정 파일: `infra/` (`provision.sh` 패키지 설치, `deploy-remote.sh` 역할별 배포, `systemd/`, `nginx/`, `mediamtx/`, `api.env.example`)
+- 새 VM: 기본 VM `live-commerce`의 스냅샷 `base-authorized`에서 연결 복제 → netplan 고정 IP·hostname 변경 → `ssh test@<ip> 'sudo bash -s <역할>' < infra/provision.sh`
+- VM 전원·스냅샷은 `vmware-mcp`로. 로그: `ssh test@<ip> 'sudo journalctl -u lc-api -n 50'`
+- 자동 업데이트(apt-daily)는 꺼 두었다. 켜 두면 테스트 중에 nginx 등이 재시작돼 WebSocket이 끊긴다
 
 ## 스킬
 
@@ -40,7 +58,8 @@
 
 - 테스트가 실패하면 테스트가 아니라 코드를 고친다.
 - 모든 이벤트에 `event_id`, `event_type`, `live_id`, `occurred_at`을 넣는다 (`spec.md` 5절).
-- 영상 송출은 `StreamPublisher`/`StreamPlayer` 인터페이스 뒤에 둔다 (P2P → MediaMTX 교체 대비).
+- 영상은 MediaMTX로만 송출(WHIP)·시청(WHEP)한다. 경로는 `live/{방송 ID}`.
+- 서버(FastAPI·프론트·MediaMTX)와 테스트는 Ubuntu VM에서 실행한다 (아래 "VM" 절).
 
 ## Claude가 자주 틀리는 것
 

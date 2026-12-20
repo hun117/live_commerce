@@ -33,5 +33,4 @@
 
 - 프론트엔드를 처음부터 Vue로 할지, 예제처럼 정적 HTML로 시작할지 (기본안: Vue 3 + Vite)
 - DB를 SQLite로 시작하고 MariaDB로 옮길지, 처음부터 MariaDB를 쓸지 (기본안: SQLite → MariaDB)
-- 송출 방식: 예제를 확장한 P2P 1:N으로 먼저 할지, 처음부터 MediaMTX를 쓸지 (기본안: P2P 먼저 → MediaMTX)
 - 로그인을 실제 구현할지, 닉네임 입력만으로 할지 (기본안: 닉네임 + 관리자 비밀번호 하나)

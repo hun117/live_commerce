@@ -1,0 +1,25 @@
+{
+  "products": [
+    {"name": "덕다운 숏패딩", "price": 129000, "stock": 30, "image_url": "/mock/p1.svg", "description": "가볍고 따뜻한 데일리 숏패딩. S~XL."},
+    {"name": "구스다운 롱패딩", "price": 219000, "stock": 15, "image_url": "/mock/p2.svg", "description": "무릎까지 덮는 롱 기장. 후드 탈부착."},
+    {"name": "울 블렌드 머플러", "price": 39000, "stock": 50, "image_url": "/mock/p3.svg", "description": "울 50%, 6가지 색상."},
+    {"name": "에어프라이어 5L", "price": 89000, "stock": 20, "image_url": "/mock/p4.svg", "description": "바스켓형, 식기세척기 사용 가능."},
+    {"name": "전기 그릴 팬", "price": 59000, "stock": 25, "image_url": "/mock/p5.svg", "description": "온도 5단계, 코팅 플레이트."},
+    {"name": "14인치 노트북", "price": 1290000, "stock": 8, "image_url": "/mock/p6.svg", "description": "1.2kg, 16GB 메모리."},
+    {"name": "노트북 파우치", "price": 29000, "stock": 40, "image_url": "/mock/p7.svg", "description": "14인치용 생활 방수 파우치."},
+    {"name": "린넨 셔츠", "price": 49000, "stock": 35, "image_url": "/mock/p8.svg", "description": "봄 시즌 신상, 4가지 색상."}
+  ],
+  "lives": [
+    {"title": "겨울 아우터 카메라 라이브", "source_type": "CAMERA", "status": "SCHEDULED", "offset_hours": 0,
+     "description": "진행자가 직접 입어 보며 사이즈를 안내합니다.", "products": [1, 2, 3], "featured": 1, "home_pick": true},
+    {"title": "주방 가전 특가 (목업 방송)", "source_type": "MOCK", "status": "LIVE", "offset_hours": -0.5,
+     "description": "영상 준비 전 이미지로 진행하는 방송입니다.", "products": [4, 5], "featured": 4},
+    {"title": "노트북 신상 소개 (사전 녹화)", "source_type": "MP4", "status": "LIVE", "offset_hours": -0.02,
+     "video_url": "/media-files/sample.mp4", "description": "사전 녹화된 방송입니다.", "products": [6, 7], "featured": 6},
+    {"title": "봄 신상 미리보기", "source_type": "CAMERA", "status": "SCHEDULED", "offset_hours": 24,
+     "description": "다음 주 봄 신상을 먼저 소개합니다.", "products": [8], "featured": 8},
+    {"title": "지난 방송: 겨울 소품전", "source_type": "MP4", "status": "ENDED", "offset_hours": -48,
+     "video_url": "/media-files/sample.mp4", "replay_url": "/media-files/sample.mp4",
+     "description": "지난 방송 다시보기입니다.", "products": [3, 7], "featured": 3}
+  ]
+}

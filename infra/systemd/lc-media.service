@@ -1,0 +1,11 @@
+[Unit]
+Description=live_commerce MediaMTX
+After=network-online.target
+
+[Service]
+User=test
+ExecStart=/opt/mediamtx/mediamtx /opt/live_commerce/infra/mediamtx/mediamtx.yml
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

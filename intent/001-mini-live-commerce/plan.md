@@ -3,7 +3,7 @@
 - 근거: `intent.md`, `spec.md`
 - 진행 방식: 마일스톤마다 Claude Code **plan mode**로 세부 계획(바꿀 파일·순서·검증 테스트)을 세우고,
   승인한 내용을 이 문서의 해당 절에 덧붙인 뒤 구현한다. 계획이 바뀌면 같은 커밋에서 이 문서도 고친다.
-- 완료 기준: 각 마일스톤의 "검증"을 `scripts/check.ps1`(또는 명시된 수동 절차)로 통과
+- 완료 기준: 각 마일스톤의 "검증"을 `scripts/check.sh`(VM 배포 + pytest + 연결 확인, M0의 check.ps1을 대체) 또는 명시된 수동 절차로 통과
 
 ## M0. 기반 갖추기 — 완료 (2026-12-20)
 
@@ -15,46 +15,52 @@
 - 변경: SQLAlchemy+SQLite는 M1(모델이 생길 때), Pinia는 상태 공유가 필요해질 때, lint는 보류 (decisions C-019, C-023)
 - 검증: `scripts/check.ps1` → `CHECK OK`, 브라우저에서 홈 "서버 상태: ok"(프록시 경유)·관리자 화면 확인
 
-## M1. 상품·방송 데이터와 홈
+## M1. 상품·방송 데이터와 홈 — 완료 (2026-12-21)
 
-- [ ] SQLAlchemy + SQLite 설정, 모델: product, live, live_product, user / 시드 데이터(`data/seed/`) + 목업 이미지(`frontend/public/mock/`)
-- [ ] `GET /api/lives`, `GET /api/lives/{id}`
-- [ ] 홈: 홈 상단 방송 1개, 진행 중·예정·다시보기 카드 / 방송 예정 화면
+- [x] SQLAlchemy + SQLite 설정, 모델: product, live, live_product, user / 시드 데이터(`data/seed/`) + 목업 이미지(`frontend/public/mock/`)
+- [x] `GET /api/lives`, `GET /api/lives/{id}`
+- [x] 홈: 홈 상단 방송 1개, 진행 중·예정·다시보기 카드 / 방송 예정 화면
+- 변경: user 테이블 없음. 닉네임·세션 ID는 브라우저 localStorage, 주문·채팅에 그대로 저장 (C-026)
 - 검증: API 테스트, 홈 화면 스크린샷 확인
 
-## M2. 관리자 방송·상품 관리
+## M2. 관리자 방송·상품 관리 — 완료 (2026-12-21)
 
-- [ ] 상품 CRUD, 방송 CRUD(영상 소스, 대표 상품, 판매 상품, 홈 노출)
-- [ ] 관리자 접근 제한(간단한 비밀번호/토큰)
+- [x] 상품 CRUD, 방송 CRUD(영상 소스, 대표 상품, 판매 상품, 홈 노출)
+- [x] 관리자 접근 제한(간단한 비밀번호/토큰)
 - 검증: CRUD API 테스트, 등록한 방송이 홈에 반영
 
-## M3. 라이브 시청 (영상 없이)
+## M3. 라이브 시청 (영상 없이) — 완료 (2026-12-21)
 
-- [ ] WebSocket `/ws/lives/{id}`: 채팅 브로드캐스트, 시청자 heartbeat·동시 시청자 수
-- [ ] 시청 페이지: 목업 이미지 슬라이드 플레이어, 채팅, 고정 상품, 상품 목록, 상세 패널
-- [ ] 모의 주문(재고 차감, 동시 주문 시 재고 음수 방지), 내 주문 페이지
-- [ ] `EventSink` + `event_log` 기록 (CHAT_SENT, LIVE_ENTER/EXIT, PRODUCT_CLICKED, ORDER_*)
+- [x] WebSocket `/ws/lives/{id}`: 채팅 브로드캐스트, 시청자 heartbeat·동시 시청자 수
+- [x] 시청 페이지: 목업 이미지 슬라이드 플레이어, 채팅, 고정 상품, 상품 목록, 상세 패널
+- [x] 모의 주문(재고 차감, 동시 주문 시 재고 음수 방지), 내 주문 페이지
+- [x] `EventSink` + `event_log` 기록 (CHAT_SENT, LIVE_ENTER/EXIT, PRODUCT_CLICKED, ORDER_*)
+- 변경: heartbeat 대신 열린 WebSocket 수로 동시 시청자 계산 (C-027). EventSink 클래스 대신 `emit()` 함수 하나 (C-011 변경)
 - 검증: 브라우저 2개로 채팅·주문 확인, 재고 경합 테스트, 이벤트 스키마 테스트
 
-## M4. 라이브 진행 (카메라 송출)
+## M4. 라이브 진행 (카메라 송출) — 완료 (2026-12-21)
 
-- [ ] `reference/webrtc-example`을 1:N으로 확장: 방송별 room, 피어 ID 기반 signal 라우팅, 진행자가 시청자별 PeerConnection 생성
-- [ ] 프론트 `StreamPublisher`/`StreamPlayer` 인터페이스 (나중에 MediaMTX로 교체)
-- [ ] 스튜디오: 카메라 미리보기, 방송 시작·종료(상태 LIVE/ENDED), 상품 고정·해제(pin_history), 채팅 보기
-- [ ] 실시간 지표 패널: 동시 시청자, 분당 채팅, 상품 클릭, 주문 수·금액
-- [ ] 비정상 종료 처리: 진행자 연결이 끊기면 일정 시간 후 상태 정리
+- [x] MediaMTX 설정(`infra/mediamtx/mediamtx.yml`): 경로 `live/{id}`, 송출 권한(HTTP 인증 → FastAPI), 상태 훅
+- [x] 스튜디오 송출: 예제의 카메라·`RTCPeerConnection` 코드로 WHIP 송출 / 시청 화면: WHEP 재생
+- [x] 스튜디오: 카메라 미리보기, 방송 시작·종료(상태 LIVE/ENDED), 상품 고정·해제(pin_history), 채팅 보기
+- [x] 실시간 지표 패널: 동시 시청자, 분당 채팅, 상품 클릭, 주문 수·금액
+- [x] 비정상 종료 처리: 진행자 연결이 끊기면 일정 시간 후 상태 정리
+- 변경: 송출이 끊기면 유예 없이 바로 ENDED (C-030)
 - 검증: PC 브라우저 + 다른 브라우저(또는 다른 PC) 시청, 상품 고정이 시청 화면에 즉시 반영
+- 결과: 브라우저 창(카메라 대신 canvas 스트림)으로 WHIP 송출 → 다른 탭 WHEP 시청·채팅·고정·주문이 스튜디오 지표에 실시간 반영
 
-## M5. 다시보기와 지난 방송 통계
+## M5. 다시보기와 지난 방송 통계 — 완료 (2026-12-21)
 
-- [ ] 진행자 브라우저 `MediaRecorder` 녹화 → 업로드 → `replay_url`
-- [ ] MP4 사전 녹화 방송 재생(서버 시각 기준 위치부터)
-- [ ] 다시보기 페이지, 지난 방송 리포트(event_log 집계 SQL, 간단한 그래프)
+- [x] MediaMTX 녹화 파일 → `replay_url`
+- [x] MP4 사전 녹화 방송 재생(서버 시각 기준 위치부터)
+- [x] 다시보기 페이지, 지난 방송 리포트(event_log 집계 SQL, 간단한 그래프)
 - 검증: 방송 1회 진행 후 다시보기 재생, 리포트 수치가 event_log와 일치
+- 결과: 송출 중지 → ENDED → 녹화(H.264+Opus) 다시보기 재생 확인, 리포트 수치는 pytest로 확인
 
 ## 이후 (이번 범위 밖)
 
-- MediaMTX(WHIP/WHEP) 전환, Nginx HTTPS + VM 구성 (`infra/`)
+- Nginx HTTPS로 다른 PC에서 접속 (`infra/nginx/`). 지금은 HTTP라 송출 토큰·관리자 비밀번호가 내부망에 평문
+- WebSocket 자동 재연결 (지금은 끊기면 새로고침 안내)
 - `KafkaEventSink` → Spark Structured Streaming → Elasticsearch
 - Playwright E2E(`tests/e2e/`), Locust 부하 테스트, MariaDB 전환
 - `REVIEW.md`, 검증 서브에이전트(`.claude/agents/verifier.md`), 정책 스킬(`.claude/skills/`), 훅

@@ -1,0 +1,34 @@
+# lc-media(100.100.100.113)용. 적지 않은 값은 MediaMTX 기본값.
+logLevel: info
+
+# 송출(publish)만 FastAPI에 물어본다. 시청·다시보기·API는 인증 없이 허용.
+authMethod: http
+authHTTPAddress: http://100.100.100.111:8000/api/media/auth
+authHTTPExclude:
+  - action: read
+  - action: playback
+  - action: api
+  - action: metrics
+
+api: true
+playback: true
+rtsp: true   # ffmpeg 테스트 송출용
+rtmp: false
+hls: false
+srt: false
+moq: false
+
+webrtc: true
+webrtcAddress: :8889
+webrtcLocalUDPAddress: :8189
+webrtcAdditionalHosts: [100.100.100.113]
+
+pathDefaults:
+  record: true
+  recordPath: /var/lib/mediamtx/recordings/%path/%Y-%m-%d_%H-%M-%S-%f%z
+  recordDeleteAfter: 0s   # 다시보기용으로 지우지 않는다
+  runOnAvailable: curl -s -X POST http://100.100.100.111:8000/api/media/ready?path=$MTX_PATH
+  runOnUnavailable: curl -s -X POST http://100.100.100.111:8000/api/media/notready?path=$MTX_PATH
+
+paths:
+  "~^live/[0-9]+$": {}

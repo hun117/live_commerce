@@ -26,13 +26,18 @@
 
 ## 2. 영상
 
-| 단계 | 방식 | 비고 |
+MediaMTX를 처음부터 사용한다. 경로(Path)는 방송별 `live/{id}`.
+
+| 기능 | 방식 | 비고 |
 |---|---|---|
-| A (기본) | 예제 확장: FastAPI WebSocket 시그널링으로 방송(room)별 1:N P2P. 진행자 브라우저가 시청자마다 `RTCPeerConnection`을 만든다 | 시청자 몇 명까지만. 예제의 "2명 제한"을 방(room)·피어 ID 라우팅으로 교체 |
-| B | MediaMTX WHIP(송출)/WHEP(시청) | 프론트의 `StreamPublisher`/`StreamPlayer`만 교체하도록 인터페이스를 둔다 |
+| 송출 | 관리자 브라우저 `getUserMedia` → `RTCPeerConnection` → `POST /live/{id}/whip` (`Authorization: Bearer <관리자 토큰>`) | 영상은 H.264 우선 (VP8은 녹화되지 않음) |
+| 시청 | 시청자 브라우저 → `POST /live/{id}/whep` | 시청자 수만큼 MediaMTX가 전송 |
+| 방송 상태 | MediaMTX 훅(`runOnAvailable`/`runOnUnavailable`)이 `POST /api/media/ready|notready`를 호출 | 송출 실패한 방송이 LIVE로 남지 않게. 훅은 lc-media IP에서만 받는다 |
+| 송출 권한 | MediaMTX HTTP 인증이 FastAPI에 송출 허용 여부를 묻는다 | 관리자만 송출 |
+| 녹화 | MediaMTX `record`(fMP4)로 저장 → 종료 시 `replay_url` = `/playback/get?path=live/{id}&start=..&duration=..` | |
 | 대체 | 목업 이미지 슬라이드, MP4 사전 녹화(서버 시각 − 시작 시각부터 재생) | 카메라 없이 화면 개발·시연 |
 
-녹화: 단계 A에서는 진행자 브라우저 `MediaRecorder`로 webm을 저장해 업로드 → 다시보기에 사용.
+모든 서버(FastAPI, 프론트, MediaMTX)는 Ubuntu VM에서 실행한다.
 
 ## 3. 데이터 모델 (초안)
 
@@ -40,18 +45,20 @@
 - `live`(id, title, description, status[SCHEDULED|LIVE|ENDED], source_type[CAMERA|MP4|MOCK], scheduled_at, started_at, ended_at, thumbnail_url, replay_url, featured_product_id, is_home_pick)
 - `live_product`(live_id, product_id, sort_order)
 - `pin_history`(live_id, product_id, pinned_at, unpinned_at)
-- `chat_message`(id, live_id, user_id, nickname, text, created_at)
-- `order`(id, live_id, product_id, user_id, quantity, amount, status[CREATED|CONFIRMED], created_at)
-- `user`(id, nickname, role[VIEWER|ADMIN])
-- `event_log`(event_id, event_type, live_id, occurred_at, user_id, session_id, product_id, order_id, pinned_product_id, payload JSON)
+- `chat_message`(id, live_id, session_id, nickname, text, created_at)
+- `order`(id, live_id, product_id, session_id, nickname, quantity, amount, status[CREATED|CONFIRMED], created_at)
+- `event_log`(event_id, event_type, live_id, occurred_at, session_id, product_id, order_id, pinned_product_id, payload JSON)
+- 시청자 계정 없음: 브라우저마다 `session_id`(localStorage) + 닉네임. 관리자는 비밀번호 하나 (`X-Admin-Token` 헤더)
 
 ## 4. API (초안)
 
 - REST: `GET /api/lives`, `GET /api/lives/{id}`, `POST/PUT /api/admin/lives`, `GET/POST/PUT /api/admin/products`,
   `POST /api/lives/{id}/orders`, `POST /api/admin/lives/{id}/start|end`, `POST /api/admin/lives/{id}/pin`,
-  `GET /api/admin/lives/{id}/stats`, `GET /api/admin/lives/{id}/report`
-- WebSocket `/ws/lives/{id}`: 하나의 연결에서 `type`으로 구분 — `chat`, `pin`, `viewer_count`, `stats`,
-  `signal`(offer/answer/candidate, `to`/`from` 피어 ID 포함)
+  `GET /api/admin/lives/{id}/stats`, `GET /api/admin/lives/{id}/report`, `POST /api/lives/{id}/clicks`,
+  `GET /api/orders?session_id=`, `POST /api/admin/login`, MediaMTX용 `POST /api/media/auth|ready|notready`
+- WebSocket `/ws/lives/{id}?session_id&nickname[&role=admin]`: 하나의 연결에서 `type`으로 구분 —
+  보냄 `chat` / 받음 `chat`, `pin`, `stock`, `status`, `viewer_count`, `stats`(관리자만).
+  관리자는 연결 직후 첫 메시지로 `{"type":"auth","token":...}` (URL에 넣으면 접근 로그에 남는다), 틀리면 4401로 닫힘
 
 ## 5. 이벤트 (나중에 Kafka 토픽으로 옮길 형태)
 
@@ -61,17 +68,17 @@
 | 향후 토픽 | 이벤트 |
 |---|---|
 | live-chat | CHAT_SENT |
-| live-viewer | LIVE_ENTER, LIVE_EXIT, LIVE_HEARTBEAT |
+| live-viewer | LIVE_ENTER, LIVE_EXIT |
 | live-product | PRODUCT_CLICKED |
 | live-control | LIVE_STARTED, PRODUCT_PINNED, PRODUCT_UNPINNED, LIVE_ENDED |
 | order-event | ORDER_CREATED, ORDER_CONFIRMED |
 
-이번 범위에서는 `EventSink` 인터페이스 뒤에서 DB `event_log` 테이블(+선택적으로 JSONL 파일)에 기록한다.
+이번 범위에서는 `app/events`의 `emit()`이 DB `event_log` 테이블에 기록한다.
 실시간 지표는 백엔드 메모리 집계로 계산해 WebSocket으로 관리자에게 보낸다. 나중에 `KafkaEventSink`로 교체.
 
 ## 6. 지표 기준
 
-- 동시 시청자: 최근 30초 안에 heartbeat를 보낸 세션 수
+- 동시 시청자: 지금 열린 시청자 WebSocket 수 (관리자 제외). 리포트의 최대 동시 시청자는 LIVE_ENTER/EXIT 누적으로 계산
 - 주문 수: CONFIRMED 주문 건수 (모의 주문은 생성 즉시 CONFIRMED), 구매자 수는 별도
 - 분당 채팅 수: 최근 60초 CHAT_SENT 수
 
