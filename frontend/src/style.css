@@ -65,3 +65,82 @@ th { font-size: .85rem; color: var(--muted); font-weight: 700; }
 .badge.live { background: var(--live); }
 .only-mobile { display: none !important; }
 @media (max-width: 760px) { .only-mobile { display: inline-flex !important; } }
+
+/* 시청자 화면 */
+.viewer-ui {
+  --viewer-header-height: 68px;
+  --viewer-ink: #18213b;
+  --viewer-muted: #555e73;
+  --viewer-blue: #293bc7;
+  --viewer-ice: #e9edff;
+  --viewer-line: #e2e6f0;
+  --viewer-live: #bd1c50;
+  color: var(--viewer-ink);
+  word-break: keep-all;
+}
+.viewer-ui :focus-visible { outline-color: var(--viewer-blue); }
+.viewer-ui h1, .viewer-ui h2, .viewer-ui h3 { letter-spacing: -.045em; }
+.viewer-ui .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.viewer-wrap { width: min(100% - 48px, 1120px); margin-inline: auto; }
+.viewer-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: var(--viewer-blue);
+  color: white;
+  font: inherit;
+  font-size: .875rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+.viewer-action:hover:not(:disabled) { background: #1e2c9e; }
+.viewer-action:disabled { background: #eceef5; color: #565f73; opacity: 1; }
+.viewer-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--viewer-ice);
+  color: var(--viewer-blue);
+  font-size: .75rem;
+  line-height: 1.35;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.viewer-chip.is-live { background: var(--viewer-live); color: white; }
+.viewer-chip.is-live::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.viewer-chevron {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(-45deg);
+  flex: none;
+}
+.viewer-empty {
+  margin: 0;
+  padding: 24px;
+  border: 1px solid var(--viewer-line);
+  border-radius: 12px;
+  color: var(--viewer-muted);
+  background: #f8f9fd;
+}
+@media (max-width: 600px) {
+  .viewer-ui { --viewer-header-height: 58px; }
+  .viewer-wrap { width: calc(100% - 32px); }
+}
