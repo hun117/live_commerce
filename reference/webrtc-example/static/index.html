@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>WebRTC Example</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+    <h1>WebRTC 영상 통화</h1>
+
+    <div class="videos">
+        <div>
+            <h2>내 화면</h2>
+            <video id="localVideo"
+                   autoplay playsinline muted></video>
+        </div>
+
+        <div>
+            <h2>상대방 화면</h2>
+            <video id="remoteVideo"
+                   autoplay playsinline></video>
+        </div>
+    </div>
+
+    <div class="buttons">
+        <button id="cameraBtn">카메라 켜기</button>
+        <button id="callBtn" disabled>통화 시작</button>
+    </div>
+
+    <p id="status">서버 연결 중...</p>
+
+    <script src="/script.js"></script>
+
+</body>
+</html>

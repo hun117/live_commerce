@@ -1,0 +1,59 @@
+# plan: 미니 라이브 커머스 구현 순서
+
+- 근거: `intent.md`, `spec.md`
+- 진행 방식: 마일스톤마다 Claude Code **plan mode**로 세부 계획(바꿀 파일·순서·검증 테스트)을 세우고,
+  승인한 내용을 이 문서의 해당 절에 덧붙인 뒤 구현한다. 계획이 바뀌면 같은 커밋에서 이 문서도 고친다.
+- 완료 기준: 각 마일스톤의 "검증"을 `scripts/check.ps1`(또는 명시된 수동 절차)로 통과
+
+## M0. 기반 갖추기
+
+- [ ] `git init`, `.gitignore`(venv, node_modules, `*.db`, `.env*`, 업로드 파일)
+- [ ] backend: FastAPI 앱 골격(`backend/app/main.py`), 설정, SQLAlchemy + SQLite, `GET /api/health`, pytest 1개
+- [ ] frontend: Vue 3 + Vite + Vue Router + Pinia, 이용자/관리자 레이아웃, `/api` 프록시
+- [ ] `scripts/check.ps1`: `pytest` + `npm run build`(+ lint), 실패 시 0이 아닌 종료 코드
+- [ ] `CLAUDE.md`에 실행·검증 명령과 예상 출력 기록
+- 검증: `scripts/check.ps1` 통과, 브라우저에서 빈 홈·관리자 화면 확인
+
+## M1. 상품·방송 데이터와 홈
+
+- [ ] 모델: product, live, live_product, user / 시드 데이터(`data/seed/`) + 목업 이미지(`frontend/public/mock/`)
+- [ ] `GET /api/lives`, `GET /api/lives/{id}`
+- [ ] 홈: 홈 상단 방송 1개, 진행 중·예정·다시보기 카드 / 방송 예정 화면
+- 검증: API 테스트, 홈 화면 스크린샷 확인
+
+## M2. 관리자 방송·상품 관리
+
+- [ ] 상품 CRUD, 방송 CRUD(영상 소스, 대표 상품, 판매 상품, 홈 노출)
+- [ ] 관리자 접근 제한(간단한 비밀번호/토큰)
+- 검증: CRUD API 테스트, 등록한 방송이 홈에 반영
+
+## M3. 라이브 시청 (영상 없이)
+
+- [ ] WebSocket `/ws/lives/{id}`: 채팅 브로드캐스트, 시청자 heartbeat·동시 시청자 수
+- [ ] 시청 페이지: 목업 이미지 슬라이드 플레이어, 채팅, 고정 상품, 상품 목록, 상세 패널
+- [ ] 모의 주문(재고 차감, 동시 주문 시 재고 음수 방지), 내 주문 페이지
+- [ ] `EventSink` + `event_log` 기록 (CHAT_SENT, LIVE_ENTER/EXIT, PRODUCT_CLICKED, ORDER_*)
+- 검증: 브라우저 2개로 채팅·주문 확인, 재고 경합 테스트, 이벤트 스키마 테스트
+
+## M4. 라이브 진행 (카메라 송출)
+
+- [ ] `reference/webrtc-example`을 1:N으로 확장: 방송별 room, 피어 ID 기반 signal 라우팅, 진행자가 시청자별 PeerConnection 생성
+- [ ] 프론트 `StreamPublisher`/`StreamPlayer` 인터페이스 (나중에 MediaMTX로 교체)
+- [ ] 스튜디오: 카메라 미리보기, 방송 시작·종료(상태 LIVE/ENDED), 상품 고정·해제(pin_history), 채팅 보기
+- [ ] 실시간 지표 패널: 동시 시청자, 분당 채팅, 상품 클릭, 주문 수·금액
+- [ ] 비정상 종료 처리: 진행자 연결이 끊기면 일정 시간 후 상태 정리
+- 검증: PC 브라우저 + 다른 브라우저(또는 다른 PC) 시청, 상품 고정이 시청 화면에 즉시 반영
+
+## M5. 다시보기와 지난 방송 통계
+
+- [ ] 진행자 브라우저 `MediaRecorder` 녹화 → 업로드 → `replay_url`
+- [ ] MP4 사전 녹화 방송 재생(서버 시각 기준 위치부터)
+- [ ] 다시보기 페이지, 지난 방송 리포트(event_log 집계 SQL, 간단한 그래프)
+- 검증: 방송 1회 진행 후 다시보기 재생, 리포트 수치가 event_log와 일치
+
+## 이후 (이번 범위 밖)
+
+- MediaMTX(WHIP/WHEP) 전환, Nginx HTTPS + VM 구성 (`infra/`)
+- `KafkaEventSink` → Spark Structured Streaming → Elasticsearch
+- Playwright E2E(`tests/e2e/`), Locust 부하 테스트, MariaDB 전환
+- `REVIEW.md`, 검증 서브에이전트(`.claude/agents/verifier.md`), 정책 스킬(`.claude/skills/`), 훅
